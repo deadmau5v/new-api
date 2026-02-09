@@ -330,6 +330,7 @@ export function getChannelIcon(channelType) {
       return <Spark.Color size={iconSize} />;
     case 16: // 智谱 ChatGLM
     case 26: // 智谱 GLM-4V
+    case 58: // 智谱 GLM Coding Plan
       return <Zhipu.Color size={iconSize} />;
     case 24: // Google Gemini
     case 11: // Google PaLM2

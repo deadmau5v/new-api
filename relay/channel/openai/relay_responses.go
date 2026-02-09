@@ -1,6 +1,7 @@
 package openai
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -18,6 +19,10 @@ import (
 )
 
 func OaiResponsesHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Response) (*dto.Usage, *types.NewAPIError) {
+	if strings.Contains(resp.Header.Get("Content-Type"), "text/event-stream") {
+		return OaiResponsesStreamHandler(c, info, resp)
+	}
+
 	defer service.CloseResponseBodyGracefully(resp)
 
 	// read response body
@@ -28,7 +33,11 @@ func OaiResponsesHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http
 	}
 	err = common.Unmarshal(responseBody, &responsesResponse)
 	if err != nil {
-		return nil, types.NewOpenAIError(err, types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
+		errMsg := fmt.Sprintf("unmarshal failed: %v, body: %s", err, string(responseBody))
+		if len(errMsg) > 200 {
+			errMsg = errMsg[:200]
+		}
+		return nil, types.NewOpenAIError(errors.New(errMsg), types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
 	}
 	if oaiError := responsesResponse.GetOpenAIError(); oaiError != nil && oaiError.Type != "" {
 		return nil, types.WithOpenAIError(*oaiError, resp.StatusCode)

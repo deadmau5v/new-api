@@ -1,6 +1,7 @@
 package openai
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -222,7 +223,11 @@ func OpenaiHandler(c *gin.Context, info *relaycommon.RelayInfo, resp *http.Respo
 
 	err = common.Unmarshal(responseBody, &simpleResponse)
 	if err != nil {
-		return nil, types.NewOpenAIError(err, types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
+		errMsg := fmt.Sprintf("unmarshal failed: %v, body: %s", err, string(responseBody))
+		if len(errMsg) > 200 {
+			errMsg = errMsg[:200]
+		}
+		return nil, types.NewOpenAIError(errors.New(errMsg), types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
 	}
 
 	if oaiError := simpleResponse.GetOpenAIError(); oaiError != nil && oaiError.Type != "" {
@@ -569,7 +574,11 @@ func OpenaiHandlerWithUsage(c *gin.Context, info *relaycommon.RelayInfo, resp *h
 	var usageResp dto.SimpleResponse
 	err = common.Unmarshal(responseBody, &usageResp)
 	if err != nil {
-		return nil, types.NewOpenAIError(err, types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
+		errMsg := fmt.Sprintf("unmarshal failed: %v, body: %s", err, string(responseBody))
+		if len(errMsg) > 200 {
+			errMsg = errMsg[:200]
+		}
+		return nil, types.NewOpenAIError(errors.New(errMsg), types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
 	}
 
 	// 写入新的 response body

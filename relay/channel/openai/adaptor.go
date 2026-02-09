@@ -170,6 +170,9 @@ func (a *Adaptor) GetRequestURL(info *relaycommon.RelayInfo) (string, error) {
 		url := info.ChannelBaseUrl
 		url = strings.Replace(url, "{model}", info.UpstreamModelName, -1)
 		return url, nil
+	case constant.ChannelTypeGLMCoding:
+		// GLM-Coding uses /chat/completions directly (no /v1 prefix)
+		return fmt.Sprintf("%s/chat/completions", info.ChannelBaseUrl), nil
 	default:
 		if info.RelayFormat == types.RelayFormatClaude || info.RelayFormat == types.RelayFormatGemini {
 			return fmt.Sprintf("%s/v1/chat/completions", info.ChannelBaseUrl), nil

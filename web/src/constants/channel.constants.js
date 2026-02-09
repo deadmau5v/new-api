@@ -189,11 +189,6 @@ export const CHANNEL_OPTIONS = [
     color: 'blue',
     label: 'Codex (OpenAI OAuth)',
   },
-  {
-    value: 58,
-    color: 'purple',
-    label: 'GLM-Coding',
-  },
 ];
 
 export const MODEL_TABLE_PAGE_SIZE = 10;
